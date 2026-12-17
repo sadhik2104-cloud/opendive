@@ -35,7 +35,7 @@ import kotlin.concurrent.thread
  * screenshot for the current request. All device actions require an explicit tap
  * on the approval button.
  */
-class FloatingAssistant(private val service: AgentAccessibilityService) {
+class FloatingAssistant(private val service: AgentAccessibilityService) : LiveSessionObserver {
     private val context: Context = service
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -52,8 +52,11 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
     private var statusView: TextView? = null
     private var outputView: TextView? = null
     private var screenshotCheck: CheckBox? = null
+    private var liveScreenCheck: CheckBox? = null
+    private var liveButton: Button? = null
     private var approveButton: Button? = null
     private var pendingActions = JSONArray()
+    private val liveTranscriptLines = mutableListOf<String>()
     private var recognizer: SpeechRecognizer? = null
 
     fun showBubble() {
@@ -126,6 +129,7 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
 
     private fun showPanel() {
         if (panel != null) return
+        LiveSessionService.observer = this
         bubble?.visibility = View.GONE
 
         val root = LinearLayout(context).apply {
@@ -183,7 +187,27 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
         commandRow.addView(ask, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(5) })
         root.addView(commandRow)
 
-        statusView = makeText("Ready. Your screen is not shared unless you enable screenshot sharing.", 12f, muted)
+        liveScreenCheck = CheckBox(context).apply {
+            text = "Share screen continuously with Gemini (about 1 frame/sec)"
+            setTextColor(muted)
+            textSize = 12f
+            isChecked = false
+        }
+        root.addView(liveScreenCheck)
+        liveButton = makeButton(
+            if (LiveSessionService.instance != null) "Stop Live Voice + Screen" else "Start Live Voice + Screen",
+            blue,
+            Color.BLACK
+        )
+        root.addView(liveButton, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(48)
+        ).apply { topMargin = dp(5) })
+
+        statusView = makeText(
+            if (LiveSessionService.instance != null) "Gemini Live is running." else "Ready. Screen sharing is OFF unless you enable it.",
+            12f,
+            muted
+        )
         root.addView(statusView)
 
         outputView = makeText("Assistant response will appear here.", 14f, white).apply {
@@ -235,8 +259,10 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
         }
         stop.setOnClickListener {
             service.stopApprovedActions()
-            statusView?.text = "Stop requested. The current action will finish before the next one is blocked."
+            LiveSessionService.stopLive()
+            statusView?.text = "Stop requested for the live session and approved actions."
         }
+        liveButton?.setOnClickListener { startOrStopLive() }
         voice.setOnClickListener { startVoiceInput() }
         ask.setOnClickListener { submitTask() }
         approveButton?.setOnClickListener { approvePendingActions() }
@@ -255,6 +281,13 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
         val task = promptInput?.text?.toString()?.trim().orEmpty()
         if (task.isBlank()) {
             statusView?.text = "Type a task or tap Speak."
+            return
+        }
+        val liveSession = LiveSessionService.instance
+        if (liveSession != null) {
+            liveSession.sendText(task)
+            promptInput?.setText("")
+            statusView?.text = "Text sent to the active Gemini Live conversation."
             return
         }
         val key = SecureKeyStore.load(context)
@@ -434,6 +467,52 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
         }, 350)
     }
 
+    private fun startOrStopLive() {
+        if (LiveSessionService.instance != null) {
+            LiveSessionService.stopLive()
+            statusView?.text = "Stopping Gemini Live…"
+            return
+        }
+        if (SecureKeyStore.load(context).isBlank()) {
+            statusView?.text = "Gemini API key missing. Save your key in OpenDive first."
+            return
+        }
+        if (context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            statusView?.text = "Microphone permission is required. Open OpenDive and allow it first."
+            context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
+        val shareScreen = liveScreenCheck?.isChecked == true
+        LiveSessionService.observer = this
+        statusView?.text = if (shareScreen) {
+            "Starting live microphone and screen sharing…"
+        } else {
+            "Starting live microphone. Screen sharing remains OFF."
+        }
+        closePanel()
+        val launch = Intent(context, LiveLaunchActivity::class.java)
+            .putExtra(LiveSessionService.EXTRA_SHARE_SCREEN, shareScreen)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(launch)
+        } catch (failure: Exception) {
+            statusView?.text = "Could not open Live launcher: " + failure.javaClass.simpleName
+            bubble?.visibility = View.VISIBLE
+        }
+    }
+
+    override fun onLiveStatus(message: String) {
+        statusView?.text = message
+        liveButton?.text = if (LiveSessionService.instance != null) "Stop Live Voice + Screen" else "Start Live Voice + Screen"
+    }
+
+    override fun onLiveTranscript(speaker: String, text: String) {
+        val line = speaker + ": " + text
+        liveTranscriptLines.add(line)
+        while (liveTranscriptLines.size > 30) liveTranscriptLines.removeAt(0)
+        outputView?.text = liveTranscriptLines.joinToString("\\n\\n")
+    }
+
     private fun startVoiceInput() {
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             statusView?.text = "Speech recognition is not available on this phone."
@@ -492,6 +571,8 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
     }
 
     fun dispose() {
+        if (LiveSessionService.observer === this) LiveSessionService.observer = null
+        LiveSessionService.stopLive()
         mainHandler.post {
             try { recognizer?.cancel() } catch (_: Exception) {}
             try { recognizer?.destroy() } catch (_: Exception) {}
