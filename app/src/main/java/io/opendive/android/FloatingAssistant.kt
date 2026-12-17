@@ -281,6 +281,7 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
             try {
                 val instruction = """
                     You are OpenDive, a careful Android screen-control assistant.
+                    Reply in the same language as the user; for Tamil or Tanglish requests, use clear natural Tamil.
                     Understand the user's goal and the current Android screen. Return ONLY valid JSON:
                     {"reply":"short helpful response","actions":[{"type":"tap_text","text":"exact visible label"}]}
                     Allowed actions:
@@ -415,13 +416,16 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
         pendingActions = JSONArray()
         approveButton?.visibility = View.GONE
         approveButton?.isEnabled = false
-        statusView?.text = "Running the actions you approved…"
-        service.executeApprovedActions(actions) { result ->
-            mainHandler.post {
-                outputView?.append("\n\nAction results:\n" + result)
-                statusView?.text = "Approved action batch finished."
+        statusView?.text = "Closing the overlay and running your approved actions…"
+        // Remove our input panel first so the target app can regain keyboard focus.
+        closePanel()
+        mainHandler.postDelayed({
+            service.executeApprovedActions(actions) { result ->
+                mainHandler.post {
+                    Toast.makeText(context, "OpenDive: " + result, Toast.LENGTH_LONG).show()
+                }
             }
-        }
+        }, 350)
     }
 
     private fun startVoiceInput() {
