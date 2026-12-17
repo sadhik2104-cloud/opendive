@@ -15,15 +15,19 @@ import java.io.ByteArrayOutputStream
 
 class AgentAccessibilityService : AccessibilityService() {
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var floatingAssistant: FloatingAssistant? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        floatingAssistant = FloatingAssistant(this).also { it.showBubble() }
     }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
     override fun onDestroy() {
         if (instance === this) instance = null
+        floatingAssistant?.dispose()
+        floatingAssistant = null
         super.onDestroy()
     }
 
