@@ -203,10 +203,12 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
         ).apply { topMargin = dp(8) })
 
         val bottom = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        val cancel = makeButton("Cancel actions", surface, white)
+        val cancel = makeButton("Cancel pending", surface, white)
+        val stop = makeButton("Stop", surface, white)
         val done = makeButton("Close", surface, white)
-        bottom.addView(cancel, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(5) })
-        bottom.addView(done, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginStart = dp(5) })
+        bottom.addView(cancel, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(3) })
+        bottom.addView(stop, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginStart = dp(3); marginEnd = dp(3) })
+        bottom.addView(done, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginStart = dp(3) })
         root.addView(bottom, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(42)
         ).apply { topMargin = dp(8) })
@@ -230,6 +232,10 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
             approveButton?.visibility = View.GONE
             approveButton?.isEnabled = false
             statusView?.text = "Pending actions cancelled."
+        }
+        stop.setOnClickListener {
+            service.stopApprovedActions()
+            statusView?.text = "Stop requested. The current action will finish before the next one is blocked."
         }
         voice.setOnClickListener { startVoiceInput() }
         ask.setOnClickListener { submitTask() }
