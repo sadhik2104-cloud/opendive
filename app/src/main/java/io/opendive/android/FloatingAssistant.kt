@@ -150,8 +150,8 @@ class FloatingAssistant(private val service: AgentAccessibilityService) {
         header.addView(close, LinearLayout.LayoutParams(dp(44), dp(42)))
         root.addView(header)
 
-        val hint = makeText("Tell me what to do on the current screen. I will show the actions before running them.", 12f, muted)
-        root.addView(hint)
+        val hintLabel = makeText("Tell me what to do on the current screen. I will show the actions before running them.", 12f, muted)
+        root.addView(hintLabel)
 
         promptInput = EditText(context).apply {
             hint = "Example: Open Settings and show Wi-Fi options"
