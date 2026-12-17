@@ -210,7 +210,7 @@ class FloatingAssistant(private val service: AgentAccessibilityService) : LiveSe
         )
         root.addView(statusView)
 
-        outputView = makeText("Assistant response will appear here.", 14f, white).apply {
+        outputView = makeText(if (liveTranscriptLines.isEmpty()) "Assistant response will appear here." else liveTranscriptLines.joinToString("\n\n"), 14f, white).apply {
             setPadding(dp(12), dp(12), dp(12), dp(12))
             background = rounded(surface, 12)
         }
@@ -510,7 +510,7 @@ class FloatingAssistant(private val service: AgentAccessibilityService) : LiveSe
         val line = speaker + ": " + text
         liveTranscriptLines.add(line)
         while (liveTranscriptLines.size > 30) liveTranscriptLines.removeAt(0)
-        outputView?.text = liveTranscriptLines.joinToString("\\n\\n")
+        outputView?.text = liveTranscriptLines.joinToString("\n\n")
     }
 
     private fun startVoiceInput() {
