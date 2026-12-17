@@ -201,10 +201,17 @@ class LiveSessionService : Service() {
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
                 if (!running) return
-                if (webSocket === pendingSocket) pendingSocket = null
-                if (webSocket === activeSocket && pendingSocket == null) {
+                if (webSocket === pendingSocket) {
+                    pendingSocket = null
+                    if (activeSocket != null) {
+                        scheduleReconnect(apiKey, "Live reconnection attempt ended. Retrying…")
+                    }
+                }
+                if (webSocket === activeSocket) {
                     ready = false
-                    scheduleReconnect(apiKey, "Gemini Live connection closed. Reconnecting…")
+                    if (pendingSocket == null) {
+                        scheduleReconnect(apiKey, "Gemini Live connection closed. Reconnecting…")
+                    }
                 }
             }
 
@@ -246,7 +253,7 @@ class LiveSessionService : Service() {
             .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemInstruction))))
             .put("inputAudioTranscription", JSONObject().put("languageCodes", JSONArray().put("ta-IN").put("en-IN")))
             .put("outputAudioTranscription", JSONObject())
-            .put("sessionResumption", JSONObject().put("transparent", true))
+            .put("sessionResumption", JSONObject().put("transparent", false))
             .put(
                 "contextWindowCompression",
                 JSONObject()
@@ -256,7 +263,7 @@ class LiveSessionService : Service() {
 
         val handle = resumptionHandle
         if (!handle.isNullOrBlank()) {
-            setup.put("sessionResumption", JSONObject().put("handle", handle).put("transparent", true))
+            setup.put("sessionResumption", JSONObject().put("handle", handle).put("transparent", false))
         }
         return JSONObject().put("setup", setup)
     }
