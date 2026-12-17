@@ -263,11 +263,13 @@ class AgentAccessibilityService : AccessibilityService() {
     private fun isSensitiveActionLabel(value: String): Boolean {
         val normalized = value.lowercase()
         val blockedTerms = listOf(
-            "send", "delete", "remove", "pay", "payment", "purchase", "buy now",
-            "checkout", "transfer", "withdraw", "order now", "book now", "subscribe",
+            "send", "delete", "remove", "pay", "payment", "purchase", "buy", "add to cart", "cart",
+            "checkout", "transfer", "withdraw", "order", "book now", "subscribe",
             "unsubscribe", "publish", "post now", "share", "upload", "install",
             "uninstall", "factory reset", "clear data", "log out", "logout",
-            "password", "passcode", "pin code", "otp", "verification code",
+            "password", "passcode", "pin code", "otp", "verification code", "confirm",
+            "proceed", "submit", "approve", "complete payment", "accept and continue",
+            "bank account", "upi", "card number", "cvv", "account number", "amount",
             "security", "grant permission", "allow access", "அனுப்பு", "அழி",
             "நீக்கு", "பணம் செலுத்து", "கட்டணம்", "வாங்கு", "பரிமாற்றம்",
             "கடவுச்சொல்", "அனுமதி"
