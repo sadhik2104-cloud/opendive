@@ -188,12 +188,13 @@ class FloatingAssistant(private val service: AgentAccessibilityService) : LiveSe
         root.addView(commandRow)
 
         liveScreenCheck = CheckBox(context).apply {
-            text = "Share screen continuously with Gemini (about 1 frame/sec)"
+            text = "Send live screen frames to Google Gemini (about 1 frame/sec)"
             setTextColor(muted)
             textSize = 12f
             isChecked = false
         }
         root.addView(liveScreenCheck)
+        root.addView(makeText("Live mode streams microphone audio while active. Screen frames are shared only when this option is checked. Keep banking, passwords and private chats off-screen.", 11f, muted))
         liveButton = makeButton(
             if (LiveSessionService.instance != null) "Stop Live Voice + Screen" else "Start Live Voice + Screen",
             blue,
