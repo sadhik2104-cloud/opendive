@@ -42,6 +42,10 @@ class MainActivity : Activity() {
         buildUi()
         apiKey.setText(SecureKeyStore.load(this))
         refreshServiceStatus()
+        if (android.os.Build.VERSION.SDK_INT >= 23 &&
+            checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 732)
+        }
     }
 
     private fun buildUi() {
