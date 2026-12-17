@@ -33,7 +33,7 @@ class MainActivity : Activity() {
     private val blue = Color.rgb(99, 166, 255)
     private val white = Color.WHITE
     private val muted = Color.rgb(170, 184, 203)
-    private val background = Color.rgb(11, 17, 27)
+    private val pageBackgroundColor = Color.rgb(11, 17, 27)
     private val panel = Color.rgb(21, 31, 46)
     private val voiceRequest = 731
 
@@ -48,7 +48,7 @@ class MainActivity : Activity() {
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(20), dp(18), dp(22))
-            setBackgroundColor(background)
+            setBackgroundColor(pageBackgroundColor)
         }
         setContentView(ScrollView(this).apply { addView(page) })
 
