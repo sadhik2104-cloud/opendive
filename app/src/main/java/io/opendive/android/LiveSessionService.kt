@@ -368,7 +368,7 @@ class LiveSessionService : Service() {
                 "toolResponse",
                 JSONObject().put("functionResponses", responses)
             )
-            activeSocket?.send(payload.toString()) ?: webSocket.send(payload.toString())
+            webSocket.send(payload.toString())
             return
         }
 
