@@ -1,11 +1,13 @@
 # OpenDive for Android
 
-An early native Android port of OpenDive. The original Swift/macOS app remains unchanged.
+An Android-native, turn-based screen assistant built from the OpenDive project. The original Swift/macOS app remains unchanged.
 
 ## Features
 
 - Gemini 3.8 Flash assistant.
-- Tamil voice input through Android speech recognition.
+- Draggable floating OpenDive bubble available over other apps after Accessibility is enabled.
+- Floating assistant panel for typed tasks and Tamil/English voice input through Android speech recognition.
+- Reads the foreground app's accessibility labels and view hierarchy while enabled.
 - Optional one-time screenshot sharing; OFF by default.
 - Reads the active app's accessibility labels and view hierarchy when enabled.
 - Proposes limited tap, text-entry, scroll and Back actions.
@@ -31,10 +33,11 @@ gradle :app:assembleDebug
 
 1. Paste a Gemini API key created in Google AI Studio and tap **Save API key securely**.
 2. Tap **Enable OpenDive Accessibility**, then enable **OpenDive Assistant** in Android Accessibility settings.
-3. Return to OpenDive, enter a task or tap **Speak**.
-4. Enable one-time screenshot sharing only when the current screen is safe to send to Google.
-5. Tap **Ask Gemini**.
-6. Review the proposed actions and tap **Approve and run** only when they are correct.
+3. Allow microphone permission when asked. The floating **OD** bubble should appear over the screen.
+4. Open another app, tap the floating **OD** bubble, then type a task or tap **Speak**.
+5. Enable one-time screenshot sharing only when the current screen is safe to send to Google. It is OFF by default.
+6. Tap **Ask Gemini**, review the response and proposed actions, then tap **Approve and run actions** only when they are correct.
+7. The assistant closes its panel before running approved actions so the target app can regain focus.
 
 ## Privacy and safety
 
@@ -46,7 +49,8 @@ gradle :app:assembleDebug
 
 ## Current limitations
 
-- Turn-based assistant, not the original desktop app's continuous Gemini Live session.
+- Turn-based assistant, not the original desktop app's continuous live video/audio session. It does not reproduce Skydive's real-time streaming speed.
 - Voice recognition availability and accuracy depend on the phone's speech service.
-- Screen understanding uses accessibility text by default; screenshot analysis is opt-in.
+- Screen understanding uses accessibility text by default; screenshot analysis is opt-in and sent only for that request.
+- The floating overlay is user-invoked. Android system screens, secure windows and some custom-drawn apps may block reading or control.
 - No background unattended operation, purchases, payments, message sending, account/security changes or destructive actions are supported.
