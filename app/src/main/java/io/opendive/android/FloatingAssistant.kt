@@ -154,7 +154,7 @@ class FloatingAssistant(private val service: AgentAccessibilityService) : LiveSe
         header.addView(close, LinearLayout.LayoutParams(dp(44), dp(42)))
         root.addView(header)
 
-        val hintLabel = makeText("Tell me what to do on the current screen. I will show the actions before running them.", 12f, muted)
+        val hintLabel = makeText("Tell me what to do. In Live mode, OpenDive can automatically open apps, tap readable controls, type in normal fields, scroll and go Back. Sensitive actions stay blocked.", 12f, muted)
         root.addView(hintLabel)
 
         promptInput = EditText(context).apply {
@@ -194,7 +194,7 @@ class FloatingAssistant(private val service: AgentAccessibilityService) : LiveSe
             isChecked = false
         }
         root.addView(liveScreenCheck)
-        root.addView(makeText("Live mode streams microphone audio while active. Screen frames are shared only when this option is checked. Keep banking, passwords and private chats off-screen.", 11f, muted))
+        root.addView(makeText("Live mode streams microphone audio while active. Screen frames are shared only when this option is checked. Low-risk phone actions run automatically after your spoken request. Payments, sending, deleting, sharing and security changes are blocked.", 11f, muted))
         liveButton = makeButton(
             if (LiveSessionService.instance != null) "Stop Live Voice + Screen" else "Start Live Voice + Screen",
             blue,
