@@ -176,3 +176,8 @@ OpenDive connects directly to Gemini Live for voice, text, screenshots and tool 
 ## License
 
 [MIT](LICENSE)
+
+
+## Android port
+
+An early native Android port is available in [README-ANDROID.md](./README-ANDROID.md). GitHub Actions builds a debug APK artifact for Android 11+ devices. The original Swift app remains macOS-only.

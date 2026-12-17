@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_description">Allows OpenDive to read visible interface labels and perform actions only after you approve them.</string>
+</resources>
