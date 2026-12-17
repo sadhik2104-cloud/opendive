@@ -15,6 +15,7 @@ import java.io.ByteArrayOutputStream
 
 class AgentAccessibilityService : AccessibilityService() {
     private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile private var stopRequested = false
     private var floatingAssistant: FloatingAssistant? = null
 
     override fun onServiceConnected() {
@@ -85,12 +86,24 @@ class AgentAccessibilityService : AccessibilityService() {
         } catch (_: Exception) { callback(null) }
     }
 
+    fun stopApprovedActions() {
+        stopRequested = true
+    }
+
     fun executeApprovedActions(actions: JSONArray, callback: (String) -> Unit) {
+        stopRequested = false
         val results = mutableListOf<String>()
         val limit = minOf(actions.length(), 3)
         fun runAt(index: Int) {
             if (index >= limit) {
+                stopRequested = false
                 callback(results.joinToString("\n").ifBlank { "No actions were run." })
+                return
+            }
+            if (stopRequested) {
+                stopRequested = false
+                val completed = results.joinToString("\n").ifBlank { "No actions completed." }
+                callback(completed + "\nStopped by user.")
                 return
             }
             val action = actions.optJSONObject(index)
